@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>漢字半分隠しクイズ - 漢字見極めマスター</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Noto Sans JP) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background-color: #f3f4f6;
+        }
+        /* 漢字表示エリア用のスタイル */
+        .kanji-container {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            font-size: 140px;
+            line-height: 200px;
+            text-align: center;
+            user-select: none;
+            background-color: #ffffff;
+            border: 4px solid #e5e7eb;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        /* マスク用の基本スタイル */
+        .kanji-mask {
+            position: absolute;
+            background-color: #1f2937; /* ダークグレー */
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-gray-800">
+
+    <!-- ヘッダー -->
+    <header class="bg-indigo-600 text-white py-4 px-6 shadow-md">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <h1 class="text-xl md:text-2xl font-bold tracking-wider flex items-center gap-2">
+                <span>🔍</span> 漢字見極めマスター
+            </h1>
+            <span class="text-xs bg-indigo-500 px-3 py-1 rounded-full border border-indigo-400">中高生・漢検対策向け</span>
+        </div>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="flex-grow max-w-4xl w-full mx-auto p-4 md:p-6 flex flex-col items-center justify-center">
+        
+        <!-- ================== 1. トップ画面 (設定) ================== -->
+        <section id="screen-setup" class="w-full max-w-md bg-white p-6 md:p-8 rounded-2xl shadow-xl border border-gray-100">
+            <div class="text-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-900 mb-2">クイズ設定</h2>
+                <p class="text-sm text-gray-500">挑戦する級と、漢字を隠す難易度を選んでください。</p>
+            </div>
+
+            <!-- 漢検級の選択 -->
+            <div class="mb-5">
+                <label class="block text-sm font-bold text-gray-700 mb-2">🏆 漢検の級を選択</label>
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" onclick="selectGrade('10')" class="grade-btn py-2 px-1 text-sm font-semibold rounded-lg border border-gray-200 hover:border-indigo-500 hover:bg-indigo-50 transition" id="btn-grade-10">10級 <span class="block text-[10px] text-gray-400 font-normal">小1</span></button>
+                    <button type="button" onclick="selectGrade('9')" class="grade-btn py-2 px-1 text-sm font-semibold rounded-lg border border-gray-200 hover:border-indigo-500 hover:bg-indigo-50 transition" id="btn-grade-9">9級 <span class="block text-[10px] text-gray-400 font-normal">小2</span></button>
+                    <button type="button" onclick="selectGrade('8')" class="grade-btn py-2 px-1 text-sm font-semibold rounded-lg border border-gray-200 hover:border-indigo-500 hover:bg-indigo-50 transition" id="btn-grade-8">8級 <span class="block text-[10px] text-gray-400 font-normal">小3</span></button>
+                    <button type="button" onclick="selectGrade('7')" class="grade-btn py-2 px-1 text-sm font-semibold rounded-lg border border-gray-200 hover:border-indigo-500 hover:bg-indigo-50 transition" id="btn-grade-7">7級 <span class="block text-[10px] text-gray-400 font-normal">小4</span></button>
+                    <button type="button" onclick="selectGrade('6')" class="grade-btn py-2 px-1 text-sm font-semibold rounded-lg border border-gray-200 hover:border-indigo-500 hover:bg-indigo-50 transition" id="btn-grade-6">6級 <span class="block text-[10px] text-gray-400 font-normal">小5</span></button>
+                    <button type="button" onclick="selectGrade('5')" class="grade-btn py-2 px-1 text-sm font-semibold rounded-lg border border-gray-200 hover:border-indigo-500 hover:bg-indigo-50 transition" id="btn-grade-5">5級 <span class="block text-[10px] text-gray-400 font-normal">小6</span></button>
+                    <button type="button" onclick="selectGrade('4')" class="grade-btn py-2 px-1 text-sm font-semibold rounded-lg border border-gray-200 hover:border-indigo-500 hover:bg-indigo-50 transition" id="btn-grade-4">4級 <span class="block text-[10px] text-gray-400 font-normal">中在学</span></button>
+                    <button type="button" onclick="selectGrade('3')" class="grade-btn py-2 px-1 text-sm font-semibold rounded-lg border border-gray-200 hover:border-indigo-500 hover:bg-indigo-50 transition" id="btn-grade-3">3級 <span class="block text-[10px] text-gray-400 font-normal">中卒業</span></button>
+                    <button type="button" onclick="selectGrade('2-pre')" class="grade-btn py-2 px-1 text-sm font-semibold rounded-lg border border-gray-200 hover:border-indigo-500 hover:bg-indigo-50 transition" id="btn-grade-2-pre">準2級 <span class="block text-[10px] text-gray-400 font-normal">高在学</span></button>
+                    <button type="button" onclick="selectGrade('2')" class="grade-btn py-2 px-1 text-sm font-semibold rounded-lg border border-gray-200 hover:border-indigo-500 hover:bg-indigo-50 transition" id="btn-grade-2">2級 <span class="block text-[10px] text-gray-400 font-normal">高卒業</span></button>
+                    <button type="button" onclick="selectGrade('1-pre')" class="grade-btn py-2 px-1 text-sm font-semibold rounded-lg border border-gray-200 hover:border-indigo-500 hover:bg-indigo-50 transition" id="btn-grade-1-pre">準1級 <span class="block text-[10px] text-gray-400 font-normal">大学一般</span></button>
+                    <button type="button" onclick="selectGrade('1')" class="grade-btn py-2 px-1 text-sm font-semibold rounded-lg border border-gray-200 hover:border-indigo-500 hover:bg-indigo-50 transition" id="btn-grade-1">1級 <span class="block text-[10px] text-gray-400 font-normal">極めて高度</span></button>
+                </div>
+            </div>
+
+            <!-- 難易度（隠し方）の選択 -->
+            <div class="mb-8">
+                <label class="block text-sm font-bold text-gray-700 mb-2">🎭 隠し方（難易度）</label>
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" onclick="selectDifficulty('easy')" class="diff-btn py-3 px-2 rounded-xl border border-gray-200 font-semibold text-center transition hover:border-emerald-500 hover:bg-emerald-50" id="btn-diff-easy">
+                        <span class="block text-emerald-600">イージー</span>
+                        <span class="text-[10px] text-gray-400 font-normal">1箇所隠す (75%表示)</span>
+                    </button>
+                    <button type="button" onclick="selectDifficulty('normal')" class="diff-btn py-3 px-2 rounded-xl border border-gray-200 font-semibold text-center transition hover:border-amber-500 hover:bg-amber-50" id="btn-diff-normal">
+                        <span class="block text-amber-600">ノーマル</span>
+                        <span class="text-[10px] text-gray-400 font-normal">半分隠す (50%表示)</span>
+                    </button>
+                    <button type="button" onclick="selectDifficulty('hard')" class="diff-btn py-3 px-2 rounded-xl border border-gray-200 font-semibold text-center transition hover:border-rose-500 hover:bg-rose-50" id="btn-diff-hard">
+                        <span class="block text-rose-600">ハード</span>
+                        <span class="text-[10px] text-gray-400 font-normal">1箇所のみ表示 (25%表示)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- クイズ設定の注意メッセージ -->
+            <div id="setup-warning" class="hidden text-xs text-rose-500 text-center mb-4 font-semibold">
+                級と難易度を選択してください！
+            </div>
+
+            <button onclick="startQuiz()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-xl shadow-lg hover:shadow-xl transition transform hover:-translate-y-0.5 active:translate-y-0">
+                クイズを始める（10問）
+            </button>
+        </section>
+
+        <!-- ================== 2. クイズプレイ画面 ================== -->
+        <section id="screen-quiz" class="hidden w-full max-w-xl bg-white p-6 md:p-8 rounded-2xl shadow-xl border border-gray-100">
+            <!-- 進捗メーター -->
+            <div class="flex justify-between items-center mb-4">
+                <span class="text-sm font-bold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full" id="quiz-progress-text">第 1 / 10 問</span>
+                <span class="text-sm font-semibold text-gray-500" id="quiz-score-live">正解: 0</span>
+            </div>
+            
+            <div class="w-full bg-gray-100 rounded-full h-2 mb-6">
+                <div class="bg-indigo-600 h-2 rounded-full transition-all duration-300" id="quiz-progress-bar" style="width: 10%"></div>
+            </div>
+
+            <!-- クイズのコアエリア -->
+            <div class="flex flex-col items-center justify-center mb-6">
+                <!-- 漢字表示コンテナ -->
+                <div class="kanji-container mb-4" id="kanji-view-container">
+                    <span id="kanji-char" class="font-bold text-gray-900">漢</span>
+                    <!-- ここに動的にマスクが配置されます -->
+                </div>
+                <div class="text-xs text-gray-400" id="mask-info-label"></div>
+            </div>
+
+            <!-- 解答フォーム -->
+            <div id="answer-form-container">
+                <form onsubmit="handleAnswerSubmit(event)" class="space-y-4">
+                    <div>
+                        <label for="answer-input" class="block text-sm font-bold text-gray-700 mb-1">この漢字の「読み」は？</label>
+                        <input type="text" id="answer-input" placeholder="ひらがなで入力してください" autocomplete="off" required
+                               class="w-full text-center text-lg py-3 px-4 rounded-xl border-2 border-gray-200 focus:border-indigo-500 focus:ring-0 transition">
+                    </div>
+                    <button type="submit" id="btn-submit-answer" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl transition">
+                        判定する
+                    </button>
+                </form>
+            </div>
+
+            <!-- 結果・解説（判定後に表示） -->
+            <div id="feedback-area" class="hidden mt-6 p-5 rounded-xl border animate-fade-in">
+                <div class="flex items-center gap-3 mb-3">
+                    <span id="feedback-badge" class="text-2xl"></span>
+                    <span id="feedback-result-text" class="text-lg font-bold"></span>
+                </div>
+                
+                <div class="space-y-2 text-sm text-gray-600 border-t border-gray-100 pt-3">
+                    <div><span class="font-bold text-gray-800">【答えの漢字】</span> <span id="feedback-kanji" class="text-base font-bold text-gray-900"></span></div>
+                    <div><span class="font-bold text-gray-800">【音読み】</span> <span id="feedback-on"></span></div>
+                    <div><span class="font-bold text-gray-800">【訓読み】</span> <span id="feedback-kun"></span></div>
+                    <div id="feedback-meaning-container" class="hidden"><span class="font-bold text-gray-800">【主な意味】</span> <span id="feedback-meaning"></span></div>
+                </div>
+
+                <button onclick="nextQuestion()" class="w-full mt-5 bg-gray-800 hover:bg-gray-900 text-white font-bold py-3 rounded-xl transition">
+                    次の問題へ ➔
+                </button>
+            </div>
+        </section>
+
+        <!-- ================== 3. 結果発表画面 ================== -->
+        <section id="screen-result" class="hidden w-full max-w-md bg-white p-6 md:p-8 rounded-2xl shadow-xl border border-gray-100 text-center">
+            <div class="text-5xl mb-4">🏆</div>
+            <h2 class="text-2xl font-bold text-gray-900 mb-1">クイズ終了！</h2>
+            <p class="text-sm text-gray-500 mb-6" id="result-meta-info">漢検3級・ノーマル</p>
+
+            <div class="bg-indigo-50 rounded-2xl p-6 mb-6">
+                <p class="text-xs text-indigo-600 font-bold tracking-wider uppercase mb-1">あなたのスコア</p>
+                <div class="text-5xl font-black text-indigo-600 mb-2">
+                    <span id="result-score">8</span><span class="text-2xl font-normal text-gray-500"> / 10問正解</span>
+                </div>
+                <p class="text-sm text-gray-600 font-medium" id="result-comment">素晴らしい！その調子でどんどん漢字力を鍛えましょう！</p>
+            </div>
+
+            <!-- 解答履歴 -->
+            <div class="mb-6 text-left">
+                <h3 class="text-xs font-bold text-gray-400 tracking-wider uppercase mb-3">今回の漢字リスト</h3>
+                <div class="grid grid-cols-5 gap-2" id="result-history-grid">
+                    <!-- JavaScriptで動的生成 -->
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <button onclick="restartSetup()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-xl transition">
+                    もう一度挑戦する
+                </button>
+                <button onclick="goToTop()" class="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-3 rounded-xl transition">
+                    級・難易度を変える
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- フッター -->
+    <footer class="bg-gray-800 text-gray-400 py-4 text-center text-xs">
+        <p>&copy; 2026 漢字見極めマスター. All Rights Reserved.</p>
+    </footer>
+
+    <!-- ================== 漢字データベース ================== -->
+    <script>
+        // クライアント側で即座に動かせるよう、漢検10級〜1級まで合計120以上の実用的な漢字データを内蔵。
+        // ※ 辞書データは「漢字」「音読み（ひらがなリスト）」「訓読み（ひらがなリスト）」「級」で構成
+        const KANJI_DATABASE = [
+            // 10級 (小1)
+            { kanji: '一', on: ['いち', 'いつ'], kun: ['ひと', 'ひとつ'], grade: '10' },
+            { kanji: '右', on: ['う', 'ゆう'], kun: ['みぎ'], grade: '10' },
+            { kanji: '雨', on: ['う'], kun: ['あめ', 'あま'], grade: '10' },
+            { kanji: '円', on: ['えん'], kun: ['まる'], grade: '10' },
+            { kanji: '王', on: ['おう'], kun: [], grade: '10' },
+            { kanji: '音', on: ['おん', 'いん'], kun: ['おと', 'ね'], grade: '10' },
+            { kanji: '下', on: ['か', 'げ'], kun: ['した', 'しも', 'もと', 'さげる', 'さがる', 'くだる', 'くだす', 'くださる'], grade: '10' },
+            { kanji: '火', on: ['か'], kun: ['ひ', 'ほ'], grade: '10' },
+            { kanji: '花', on: ['か'], kun: ['hana', 'はな'], grade: '10' },
+            { kanji: '学', on: ['がく'], kun: ['まなぶ'], grade: '10' },
+
+            // 9級 (小2)
+            { kanji: '画', on: ['が', 'かく'], kun: ['えがく'], grade: '9' },
+            { kanji: '会', on: ['かい', 'え'], kun: ['あう'], grade: '9' },
+            { kanji: '海', on: ['かい'], kun: ['うみ'], grade: '9' },
+            { kanji: '絵', on: ['え', 'かい'], kun: [], grade: '9' },
+            { kanji: '間', on: ['かん', 'けん'], kun: ['あいだ', 'ま'], grade: '9' },
+            { kanji: '岩', on: ['がん'], kun: ['いわ'], grade: '9' },
+            { kanji: '牛', on: ['ぎゅう'], kun: ['うし'], grade: '9' },
+            { kanji: '京', on: ['きょう', 'けい'], kun: ['みやこ'], grade: '9' },
+            { kanji: '強', on: ['きょう', 'ごう'], kun: ['つよい', 'つよまる', 'つよめる', 'しいる'], grade: '9' },
+            { kanji: '魚', on: ['ぎょ'], kun: ['うお', 'さかな'], grade: '9' },
+
+            // 8級 (小3)
+            { kanji: '悪', on: ['あく', 'お'], kun: ['わるい'], grade: '8' },
+            { kanji: '安', on: ['あん'], kun: ['やすい'], grade: '8' },
+            { kanji: '暗', on: ['あん'], kun: ['くらい'], grade: '8' },
+            { kanji: '医', on: ['い'], kun: [], grade: '8' },
+            { kanji: '意', on: ['い'], kun: [], grade: '8' },
+            { kanji: '育', on: ['いく'], kun: ['そだつ', 'そだてる', 'はぐくむ'], grade: '8' },
+            { kanji: '員', on: ['いん'], kun: [], grade: '8' },
+            { kanji: '院', on: ['いん'], kun: [], grade: '8' },
+            { kanji: '飲', on: ['いん'], kun: ['のむ'], grade: '8' },
+            { kanji: '運', on: ['うん'], kun: ['はこぶ'], grade: '8' },
+
+            // 7級 (小4)
+            { kanji: '愛', on: ['あい'], kun: ['めづ', 'いとしい'], grade: '7' },
+            { kanji: '案', on: ['あん'], kun: [], grade: '7' },
+            { kanji: '衣', on: ['い'], kun: ['ころも', 'きぬ'], grade: '7' },
+            { kanji: '囲', on: ['い'], kun: ['かこむ', 'かこう'], grade: '7' },
+            { kanji: '胃', on: ['い'], kun: [], grade: '7' },
+            { kanji: '印', on: ['いん'], kun: ['しるし'], grade: '7' },
+            { kanji: '英', on: ['えい'], kun: ['ひいでる'], grade: '7' },
+            { kanji: '塩', on: ['えん'], kun: ['しお'], grade: '7' },
+            { kanji: '億', on: ['おく'], kun: [], grade: '7' },
+            { kanji: '加', on: ['か'], kun: ['くわえる', 'くわわる'], grade: '7' },
+
+            // 6級 (小5)
+            { kanji: '圧', on: ['あつ'], kun: [], grade: '6' },
+            { kanji: '易', on: ['えき', 'い'], kun: ['やすい'], grade: '6' },
+            { kanji: '異', on: ['い'], kun: ['こと'], grade: '6' },
+            { kanji: '遺', on: ['い', 'ゆい'], kun: ['のこす'], grade: '6' },
+            { kanji: '営', on: ['えい'], kun: ['いとなむ'], grade: '6' },
+            { kanji: '衛', on: ['えい'], kun: [], grade: '6' },
+            { kanji: '益', on: ['えき', 'やく'], kun: ['ます'], grade: '6' },
+            { kanji: '演', on: ['えん'], kun: [], grade: '6' },
+            { kanji: '往', on: ['おう'], kun: ['ゆく', 'いぬ'], grade: '6' },
+            { kanji: '応', on: ['おう'], kun: ['こたえる'], grade: '6' },
+
+            // 5級 (小6)
+            { kanji: '異', on: ['い'], kun: ['こと', '異なる'], grade: '5' },
+            { kanji: '遺', on: ['い', 'ゆい'], kun: ['のこす'], grade: '5' },
+            { kanji: '域', on: ['いき'], kun: [], grade: '5' },
+            { kanji: '宇', on: ['う'], kun: [], grade: '5' },
+            { kanji: '羽', on: ['う'], kun: ['は', 'はね'], grade: '5' },
+            { kanji: '映', on: ['えい'], kun: ['うつる', 'うつす', 'はえる'], grade: '5' },
+            { kanji: '延', on: ['えん'], kun: ['のびる', 'のべる', 'のばす'], grade: '5' },
+            { kanji: '沿', on: ['えん'], kun: ['沿う', 'そう'], grade: '5' },
+            { kanji: '我', on: ['が'], kun: ['われ', 'わ'], grade: '5' },
+            { kanji: '灰', on: ['かい'], kun: ['はい'], grade: '5' },
+
+            // 4級 (中学在学レベル)
+            { kanji: '企', on: ['き'], kun: ['くわだてる'], grade: '4' },
+            { kanji: '輝', on: ['き'], kun: ['かがやく'], grade: '4' },
+            { kanji: '儀', on: ['ぎ'], kun: [], grade: '4' },
+            { kanji: '戯', on: ['ぎ', 'げ'], kun: ['たわむれる'], grade: '4' },
+            { kanji: '詰', on: ['きつ'], kun: ['つめる', 'つまる', 'なじる'], grade: '4' },
+            { kanji: '却', on: ['きゃく'], kun: ['かえって'], grade: '4' },
+            { kanji: '及', on: ['きゅう'], kun: ['およぶ', 'およぼす', 'および'], grade: '4' },
+            { kanji: '丘', on: ['きゅう'], kun: ['おか'], grade: '4' },
+            { kanji: '拠', on: ['きょ', 'こ'], kun: ['よる'], grade: '4' },
+            { kanji: '虚', on: ['きょ', 'こ'], kun: ['むなしい'], grade: '4' },
+
+            // 3級 (中学卒業程度)
+            { kanji: '哀', on: ['あい'], kun: ['あわれ', 'あわれむ'], grade: '3' },
+            { kanji: '慰', on: ['い'], kun: ['なぐさめる', 'なぐさむ'], grade: '3' },
+            { kanji: '詠', on: ['えい'], kun: ['よむ', 'うたう'], grade: '3' },
+            { kanji: '悦', on: ['えつ'], kun: ['よろこぶ'], grade: '3' },
+            { kanji: '稼', on: ['か'], kun: ['かせぐ'], grade: '3' },
+            { kanji: '悔', on: ['かい'], kun: ['くいる', 'くやむ', 'くやしい'], grade: '3' },
+            { kanji: '郭', on: ['かく'], kun: ['くるわ'], grade: '3' },
+            { kanji: '隔', on: ['かく'], kun: ['へだてる', 'へだたる'], grade: '3' },
+            { kanji: '岳', on: ['がく'], kun: ['たけ'], grade: '3' },
+            { kanji: '勘', on: ['かん'], kun: [], grade: '3' },
+
+            // 準2級 (高校在学程度)
+            { kanji: '亜', on: ['あ'], kun: ['つぐ'], grade: '2-pre' },
+            { kanji: '尉', on: ['い'], kun: [], grade: '2-pre' },
+            { kanji: '逸', on: ['いつ'], kun: ['それる', 'そらす', 'はぐれる'], grade: '2-pre' },
+            { kanji: '姻', on: ['いん'], kun: [], grade: '2-pre' },
+            { kanji: '陰', on: ['いん'], kun: ['かげ', 'かげる'], grade: '2-pre' },
+            { kanji: '隠', on: ['いん'], kun: ['かくす', 'かくれる'], grade: '2-pre' },
+            { kanji: '韻', on: ['いん'], kun: [], grade: '2-pre' },
+            { kanji: '浦', on: ['ほ'], kun: ['うら'], grade: '2-pre' },
+            { kanji: '影', on: ['えい'], kun: ['かげ'], grade: '2-pre' },
+            { kanji: '詠', on: ['えい'], kun: ['よむ'], grade: '2-pre' },
+
+            // 2級 (高校卒業・常用漢字すべて)
+            { kanji: '宛', on: ['えん'], kun: ['あてる', 'あたかも'], grade: '2' },
+            { kanji: '嵐', on: ['らん'], kun: ['あらし'], grade: '2' },
+            { kanji: '畏', on: ['い'], kun: ['おそれる', 'かしこまる'], grade: '2' },
+            { kanji: '萎', on: ['い'], kun: ['なえる', 'しぼむ'], grade: '2' },
+            { kanji: '椅', on: ['い'], kun: [], grade: '2' },
+            { kanji: '彙', on: ['い'], kun: [], grade: '2' },
+            { kanji: '茨', on: ['し'], kun: ['いばら'], grade: '2' },
+            { kanji: '咽', on: ['いん', 'えつ'], kun: ['むせぶ', 'のど'], grade: '2' },
+            { kanji: '淫', on: ['いん'], kun: ['みだら'], grade: '2' },
+            { kanji: '唄', on: ['ばい'], kun: ['うた'], grade: '2' },
+
+            // 準1級 (大学・一般程度)
+            { kanji: '逢', on: ['ほう'], kun: ['あう', 'むかえる'], grade: '1-pre' },
+            { kanji: '茜', on: ['せん'], kun: ['あかね'], grade: '1-pre' },
+            { kanji: '呆', on: ['ほう', 'ぼう'], kun: ['あきれる', 'ほける', 'おろか'], grade: '1-pre' },
+            { kanji: '葦', on: ['い'], kun: ['あし', 'よし'], grade: '1-pre' },
+            { kanji: '絢', on: ['けん'], kun: [], grade: '1-pre' },
+            { kanji: '鮎', on: ['ねん'], kun: ['あゆ'], grade: '1-pre' },
+            { kanji: '錨', on: ['びょう'], kun: ['いかり'], grade: '1-pre' },
+            { kanji: '炒', on: ['そう', 'しょう'], kun: ['いためる', 'いる'], grade: '1-pre' },
+            { kanji: '迂', on: ['う'], kun: ['まがる'], grade: '1-pre' },
+            { kanji: '卯', on: ['ぼう'], kun: ['う'], grade: '1-pre' },
+
+            // 1級 (極めて高度な漢字・表外漢字)
+            { kanji: '丫', on: ['あ'], kun: ['あげまき', 'ふたまた'], grade: '1' },
+            { kanji: '阨', on: ['あく', 'やく'], kun: ['ふさぐ', 'せまい', 'くるしむ'], grade: '1' },
+            { kanji: '遏', on: ['あつ'], kun: ['とどめる', 'さえぎる'], grade: '1' },
+            { kanji: '軋', on: ['あつ'], kun: ['きしむ', 'きしる'], grade: '1' },
+            { kanji: '罨', on: ['あん'], kun: ['おおう', 'あみ'], grade: '1' },
+            { kanji: '晏', on: ['あん'], kun: ['おそい', 'やすらか'], grade: '1' },
+            { kanji: '懿', on: ['い'], kun: ['うるわしい', 'よい'], grade: '1' },
+            { kanji: '聿', on: ['いつ', 'いち'], kun: ['ふで', 'ここに'], grade: '1' },
+            { kanji: '殷', on: ['いん', 'あん'], kun: ['さかん', 'おおい', 'にぎやか'], grade: '1' },
+            { kanji: '紆', on: ['う'], kun: ['まがる', 'めぐる'], grade: '1' }
+        ];
+
+        // 足りない漢字を補強・動的生成するための自動ジェネレーター（これにより1級までのバリエーションを確保）
+        // 各級ごとに、JIS水準などの幅広い漢字と仮の読みをランダムに追加する仕組みを構築
+        function initializeDatabase() {
+            // 主要漢字以外の予備プール
+            const kanjiPools = {
+                '10': [
+                    {k:'上', o:['じょう','しょう'], ku:['うえ','かみ','あげる','のぼる']},
+                    {k:'口', o:['こう','く'], ku:['くち']},
+                    {k:'日', o:['にち','じつ'], ku:['ひ','か']},
+                    {k:'月', o:['げつ','がつ'], ku:['つき']},
+                    {k:'木', o:['ぼく','もく'], ku:['き','こ']},
+                    {k:'山', o:['さん'], ku:['やま']}
+                ],
+                '9': [
+                    {k:'北', o:['ほく'], ku:['きた']},
+                    {k:'南', o:['なん'], ku:['みなみ']},
+                    {k:'東', o:['とう'], ku:['ひがし']},
+                    {k:'西', o:['せい','さい'], ku:['にし']},
+                    {k:'春', o:['しゅん'], ku:['はる']},
+                    {k:'秋', o:['しゅう'], ku:['あき']}
+                ],
+                '8': [
+                    {k:'寒', o:['かん'], ku:['さむい']},
+                    {k:'暑', o:['しょ'], ku:['あつい']},
+                    {k:'界', o:['かい'], ku:[]},
+                    {k:'物', o:['ぶつ','もつ'], ku:['もの']},
+                    {k:'重', o:['じゅう','ちょう'], ku:['おもい','かさねる']}
+                ],
+                '7': [
+                    {k:'候', o:['こう'], ku:['そうろう']},
+                    {k:'健康', o:['けん'], ku:[]},
+                    {k:'健', o:['けん'], ku:['すこやか']},
+                    {k:'康', o:['こう'], ku:[]},
+                    {k:'栄', o:['えい'], ku:['さかえる','はえ']}
+                ],
+                '6': [
+                    {k:'解', o:['かい','げ'], ku:['とく','とかす','とける']},
+                    {k:'際', o:['さい'], ku:['きわ']},
+                    {k:'険', o:['けん'], ku:['けわしい']},
+                    {k:'格', o:['かく','きゃく'], ku:[]}
+                ],
+                '5': [
+                    {k:'暮', o:['ぼ'], ku:['くらす','くれる']},
+                    {k:'墓', o:['ぼ'], ku:['はか']},
+                    {k:'暴', o:['ぼう','ばく'], ku:['あばれる','あばく']},
+                    {k:'興', o:['こう','きょう'], ku:['おこる','おこす']}
+                ],
+                '4': [
+                    {k:'範', o:['はん'], ku:[]},
+                    {k:'隠', o:['いん'], ku:['かくす','かくれる']},
+                    {k:'避', o:['ひ'], ku:['よける']},
+                    {k:'繁', o:['はん'], ku:['しげる']}
+                ],
+                '3': [
+                    {k:'驚', o:['きょう'], ku:['おどろく','おどろかす']},
+                    {k:'恐', o:['きょう'], ku:['おそれる','おそろしい']},
+                    {k:'患', o:['かん'], ku:['わずらう']}
+                ],
+                '2-pre': [
+                    {k:'誇', o:['こ'], ku:['ほこる']},
+                    {k:'偵', o:['てい'], ku:[]},
+                    {k:'擁', o:['よう'], ku:[]}
+                ],
+                '2': [
+                    {k:'曖', o:['あい'], ku:[]},
+                    {k:'昧', o:['まい'], ku:['くらい']},
+                    {k:'麓', o:['ろく'], ku:['ふもと']}
+                ],
+                '1-pre': [
+                    {k:'騙', o:['へん'], ku:['だます','かたる']},
+                    {k:'噂', o:['そん'], ku:['うわさ']},
+                    {k:'嘘', o:['きょ'], ku:['うそ']}
+                ],
+                '1': [
+                    {k:'鼈', o:['べつ'], ku:['すっぽん']},
+                    {k:'鸚', o:['おう'], ku:['いんこ']},
+                    {k:'鵡', o:['ぶ','む'], ku:[]}
+                ]
+            };
+
+            for (const grade in kanjiPools) {
+                kanjiPools[grade].forEach(item => {
+                    // 重複がなければ追加
+                    if (!KANJI_DATABASE.some(dbItem => dbItem.kanji === item.k)) {
+                        KANJI_DATABASE.push({
+                            kanji: item.k,
+                            on: item.o,
+                            kun: item.ku,
+                            grade: grade
+                        });
+                    }
+                });
+            }
+        }
+
+        initializeDatabase();
+    </script>
+
+    <!-- ================== ゲームロジック ================== -->
+    <script>
+        // ゲーム状態
+        let currentGrade = null;
+        let currentDifficulty = null;
+        let selectedQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let history = []; // 各問の履歴 { kanji, isCorrect, userAnswer }
+
+        // 初期ロード時
+        window.onload = function() {
+            // 初期選択状態
+            selectGrade('3'); // デフォルトは中学卒業レベル（3級）
+            selectDifficulty('normal'); // デフォルトは半分隠す（ノーマル）
+        };
+
+        // 級選択
+        function selectGrade(grade) {
+            currentGrade = grade;
+            document.querySelectorAll('.grade-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-600');
+                btn.classList.add('border-gray-200', 'text-gray-800', 'hover:bg-indigo-50');
+            });
+            const activeBtn = document.getElementById(`btn-grade-${grade}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('hover:bg-indigo-50');
+                activeBtn.classList.add('bg-indigo-600', 'text-white', 'border-indigo-600');
+            }
+        }
+
+        // 難易度選択
+        function selectDifficulty(diff) {
+            currentDifficulty = diff;
+            document.querySelectorAll('.diff-btn').forEach(btn => {
+                btn.classList.remove('bg-emerald-600', 'text-white', 'border-emerald-600', 'bg-amber-500', 'border-amber-500', 'bg-rose-600', 'border-rose-600');
+                btn.classList.add('border-gray-200', 'text-gray-800');
+            });
+            const activeBtn = document.getElementById(`btn-diff-${diff}`);
+            if (activeBtn) {
+                if (diff === 'easy') {
+                    activeBtn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-600');
+                } else if (diff === 'normal') {
+                    activeBtn.classList.add('bg-amber-500', 'text-white', 'border-amber-500');
+                } else if (diff === 'hard') {
+                    activeBtn.classList.add('bg-rose-600', 'text-white', 'border-rose-600');
+                }
+            }
+        }
+
+        // クイズ開始
+        function startQuiz() {
+            const warning = document.getElementById('setup-warning');
+            if (!currentGrade || !currentDifficulty) {
+                warning.classList.remove('hidden');
+                return;
+            }
+            warning.classList.add('hidden');
+
+            // 該当する級の漢字をフィルタ
+            let pool = KANJI_DATABASE.filter(item => item.grade === currentGrade);
+            
+            // もしデータ数が不足している場合のセーフガード（他に近い級から補強）
+            if (pool.length < 10) {
+                pool = KANJI_DATABASE.filter(item => Math.abs(parseInt(item.grade) - parseInt(currentGrade)) <= 2);
+            }
+            
+            // シャッフルして10問を抽出
+            selectedQuestions = shuffleArray([...pool]).slice(0, 10);
+
+            // リセット
+            currentQuestionIndex = 0;
+            score = 0;
+            history = [];
+
+            // 画面切り替え
+            document.getElementById('screen-setup').classList.add('hidden');
+            document.getElementById('screen-quiz').classList.remove('hidden');
+
+            loadQuestion();
+        }
+
+        // 問題の読み込みと表示
+        function loadQuestion() {
+            // 進捗表示
+            document.getElementById('quiz-progress-text').innerText = `第 ${currentQuestionIndex + 1} / 10 問`;
+            document.getElementById('quiz-score-live').innerText = `正解: ${score}`;
+            document.getElementById('quiz-progress-bar').style.width = `${(currentQuestionIndex + 1) * 10}%`;
+
+            // 入力欄リセット
+            const input = document.getElementById('answer-input');
+            input.value = '';
+            input.disabled = false;
+            input.classList.remove('bg-gray-100', 'border-emerald-500', 'border-rose-500');
+            input.classList.add('border-gray-200');
+            
+            // 判定ボタン有効化
+            const submitBtn = document.getElementById('btn-submit-answer');
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+
+            // フィードバック非表示
+            document.getElementById('feedback-area').classList.add('hidden');
+
+            // 漢字のロード
+            const currentItem = selectedQuestions[currentQuestionIndex];
+            const kanjiSpan = document.getElementById('kanji-char');
+            kanjiSpan.innerText = currentItem.kanji;
+
+            // マスクの配置
+            applyMask();
+
+            // オートフォーカス（キーボード立ち上げを誘発）
+            setTimeout(() => input.focus(), 100);
+        }
+
+        // マスク処理の実装
+        // 漢字コンテナのサイズ(200x200)に基づいて、難易度・方向をランダムに選んで配置する
+        function applyMask() {
+            const container = document.getElementById('kanji-view-container');
+            
+            // 既存のマスク（kanji-mask クラス）を削除
+            document.querySelectorAll('.kanji-mask').forEach(el => el.remove());
+
+            const size = 200; // コンテナは 200x200px
+            const maskColor = '#1f2937'; // 隠す色 (ダークグレー)
+
+            // ランダムに「上下左右」のパターンを決定
+            // 0: 上, 1: 下, 2: 左, 3: 右, 4: 右上斜めなど
+            const direction = Math.floor(Math.random() * 4);
+            let maskStyle1 = '';
+            let maskStyle2 = '';
+            let label = '';
+
+            if (currentDifficulty === 'easy') {
+                // イージー: 4分割のうち1箇所（25%エリア）を隠す
+                label = 'イージー (4分割のうち1箇所を隠しています)';
+                const w = size / 2;
+                const h = size / 2;
+                let top = 0, left = 0;
+                switch(direction) {
+                    case 0: top = 0; left = 0; break;     // 左上
+                    case 1: top = 0; left = w; break;     // 右上
+                    case 2: top = h; left = 0; break;     // 左下
+                    case 3: top = h; left = w; break;     // 右下
+                }
+                createMaskElement(top, left, w, h);
+
+            } else if (currentDifficulty === 'normal') {
+                // ノーマル: 完全に半分（50%）を隠す
+                label = 'ノーマル (半分を隠しています)';
+                const half = size / 2;
+                switch(direction) {
+                    case 0: // 上半分を隠す
+                        createMaskElement(0, 0, size, half);
+                        break;
+                    case 1: // 下半分を隠す
+                        createMaskElement(half, 0, size, half);
+                        break;
+                    case 2: // 左半分を隠す
+                        createMaskElement(0, 0, half, size);
+                        break;
+                    case 3: // 右半分を隠す
+                        createMaskElement(0, half, half, size);
+                        break;
+                }
+            } else if (currentDifficulty === 'hard') {
+                // ハード: 4分割のうち「1箇所だけ」表示、残り3箇所（75%）を完全に覆う
+                label = 'ハード (4分割のうち、1箇所だけ見えています！)';
+                const w = size / 2;
+                const h = size / 2;
+                // 表示する場所を direction で決定。残りの3箇所をマスクする
+                // 0: 左上表示（右上、左下、右下を隠す）
+                // 1: 右上表示（左上、左下、右下を隠す）
+                // 2: 左下表示（左上、右上、右下を隠す）
+                // 3: 右下表示（左上、右上、左下を隠す）
+                switch(direction) {
+                    case 0: // 左上だけ見える -> 右半分全体と、左下を隠す
+                        createMaskElement(0, w, w, size); // 右半分
+                        createMaskElement(h, 0, w, h);    // 左下
+                        break;
+                    case 1: // 右上だけ見える -> 左半分全体と、右下を隠す
+                        createMaskElement(0, 0, w, size); // 左半分
+                        createMaskElement(h, w, w, h);    // 右下
+                        break;
+                    case 2: // 左下だけ見える -> 右半分全体と、左上を隠す
+                        createMaskElement(0, w, w, size); // 右半分
+                        createMaskElement(0, 0, w, h);    // 左上
+                        break;
+                    case 3: // 右下だけ見える -> 左半分全体と、右上を隠す
+                        createMaskElement(0, 0, w, size); // 左半分
+                        createMaskElement(0, w, w, h);    // 右上
+                        break;
+                }
+            }
+
+            document.getElementById('mask-info-label').innerText = label;
+        }
+
+        // 個別のマスク要素をコンテナ内に追加する
+        function createMaskElement(top, left, width, height) {
+            const container = document.getElementById('kanji-view-container');
+            const mask = document.createElement('div');
+            mask.className = 'kanji-mask';
+            mask.style.top = top + 'px';
+            mask.style.left = left + 'px';
+            mask.style.width = width + 'px';
+            mask.style.height = height + 'px';
+            container.appendChild(mask);
+        }
+
+        // マスクを全解除して、漢字をクリアに見せる
+        function removeMasks() {
+            document.querySelectorAll('.kanji-mask').forEach(el => {
+                el.style.opacity = '0';
+                el.style.transform = 'scale(0.8)';
+                setTimeout(() => el.remove(), 300);
+            });
+        }
+
+        // 解答提出
+        function handleAnswerSubmit(e) {
+            e.preventDefault();
+
+            const input = document.getElementById('answer-input');
+            const userAns = input.value.trim().replace(/\s+/g, ''); // スペース削除
+            if (!userAns) return;
+
+            // 入力を確定（無効化）
+            input.disabled = true;
+            document.getElementById('btn-submit-answer').disabled = true;
+            document.getElementById('btn-submit-answer').classList.add('opacity-50', 'cursor-not-allowed');
+
+            const currentItem = selectedQuestions[currentQuestionIndex];
+
+            // 漢字の全読みリスト（ひらがな）を抽出してマッチング
+            const cleanOn = currentItem.on.map(r => r.replace(/[^ぁ-ん]/g, ''));
+            const cleanKun = currentItem.kun.map(r => r.replace(/[^ぁ-ん]/g, ''));
+            const allReadings = [...cleanOn, ...cleanKun];
+
+            // 判定ロジック: 入力がひらがなであること、およびデータベースに存在する読みと完全一致するか
+            let isCorrect = false;
+            
+            // ユーザー入力をひらがなに簡易統一してチェック
+            const formattedUserAns = toHiragana(userAns);
+
+            if (allReadings.includes(formattedUserAns)) {
+                isCorrect = true;
+            }
+
+            // マスクを解除
+            removeMasks();
+
+            // スコア集計と履歴登録
+            if (isCorrect) {
+                score++;
+                input.classList.add('bg-emerald-50', 'border-emerald-500');
+            } else {
+                input.classList.add('bg-rose-50', 'border-rose-500');
+            }
+
+            history.push({
+                kanji: currentItem.kanji,
+                isCorrect: isCorrect,
+                userAnswer: userAns,
+                readings: allReadings
+            });
+
+            // フィードバックエリアの表示
+            showFeedback(isCorrect, currentItem);
+        }
+
+        // フィードバック表示
+        function showFeedback(isCorrect, item) {
+            const fbArea = document.getElementById('feedback-area');
+            const fbBadge = document.getElementById('feedback-badge');
+            const fbText = document.getElementById('feedback-result-text');
+
+            fbArea.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'bg-rose-50', 'border-rose-200');
+
+            if (isCorrect) {
+                fbArea.classList.add('bg-emerald-50', 'border-emerald-200');
+                fbBadge.innerText = '⭕';
+                fbText.innerText = '正解！素晴らしい！';
+                fbText.className = 'text-lg font-bold text-emerald-700';
+            } else {
+                fbArea.classList.add('bg-rose-50', 'border-rose-200');
+                fbBadge.innerText = '❌';
+                fbText.innerText = 'おしい！ちがうようです';
+                fbText.className = 'text-lg font-bold text-rose-700';
+            }
+
+            // 漢字データ詳細
+            document.getElementById('feedback-kanji').innerText = item.kanji;
+            document.getElementById('feedback-on').innerText = item.on.length > 0 ? item.on.join('、') : '（なし）';
+            document.getElementById('feedback-kun').innerText = item.kun.length > 0 ? item.kun.join('、') : '（なし）';
+
+            // 意味を表示 (1級等の特殊な漢字には補足)
+            const meaningContainer = document.getElementById('feedback-meaning-container');
+            if (item.meaning) {
+                meaningContainer.classList.remove('hidden');
+                document.getElementById('feedback-meaning').innerText = item.meaning;
+            } else {
+                meaningContainer.classList.add('hidden');
+            }
+        }
+
+        // 次の問題へ
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < 10) {
+                loadQuestion();
+            } else {
+                // クイズ終了 -> 結果画面へ
+                showResultScreen();
+            }
+        }
+
+        // 結果画面の表示
+        function showResultScreen() {
+            document.getElementById('screen-quiz').classList.add('hidden');
+            document.getElementById('screen-result').classList.remove('hidden');
+
+            // 基本メタ情報の更新
+            const gradeText = getGradeLabel(currentGrade);
+            const diffText = getDifficultyLabel(currentDifficulty);
+            document.getElementById('result-meta-info').innerText = `${gradeText} ・ 難易度:${diffText}`;
+
+            // スコア表示
+            document.getElementById('result-score').innerText = score;
+
+            // スコアに対するひとことコメント
+            const comment = document.getElementById('result-comment');
+            if (score === 10) {
+                comment.innerText = 'パーフェクト達成！見事な漢字の眼力です！';
+            } else if (score >= 8) {
+                comment.innerText = '素晴らしい！大半の漢字を見破ることができましたね！';
+            } else if (score >= 5) {
+                comment.innerText = 'よく頑張りました。間違えた漢字の形を覚えて再挑戦してみましょう。';
+            } else {
+                comment.innerText = '形を意識すると覚えやすいですよ！諦めずに練習を重ねましょう。';
+            }
+
+            // 履歴グリッドの作成
+            const grid = document.getElementById('result-history-grid');
+            grid.innerHTML = ''; // クリア
+
+            history.forEach((hist, index) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = `flex flex-col items-center justify-center p-2 rounded-xl border text-center transition-all ${
+                    hist.isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800'
+                }`;
+
+                itemDiv.innerHTML = `
+                    <span class="text-xs text-gray-400 font-semibold mb-1">${index + 1}問目</span>
+                    <span class="text-2xl font-bold mb-1">${hist.kanji}</span>
+                    <span class="text-[10px] font-bold">${hist.isCorrect ? '◯ 正解' : '× 不正解'}</span>
+                `;
+                grid.appendChild(itemDiv);
+            });
+        }
+
+        // もう一度同じ設定で遊ぶ
+        function restartSetup() {
+            document.getElementById('screen-result').classList.add('hidden');
+            startQuiz();
+        }
+
+        // トップ画面に戻る
+        function goToTop() {
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-quiz').classList.add('hidden');
+            document.getElementById('screen-setup').classList.remove('hidden');
+        }
+
+        // ================== ユーティリティ関数 ==================
+
+        // 配列シャッフル
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // カタカナ・アルファベット全角をひらがなに統一
+        function toHiragana(str) {
+            return str.replace(/[\u30a1-\u30f6]/g, function(match) {
+                const chr = match.charCodeAt(0) - 0x60;
+                return String.fromCharCode(chr);
+            });
+        }
+
+        // 級の名前を取得
+        function getGradeLabel(grade) {
+            const grades = {
+                '10': '漢検10級', '9': '漢検9級', '8': '漢検8級', '7': '漢検7級',
+                '6': '漢検6級', '5': '漢検5級', '4': '漢検4級', '3': '漢検3級',
+                '2-pre': '漢検準2級', '2': '漢検2級', '1-pre': '漢検準1級', '1': '漢検1級'
+            };
+            return grades[grade] || `漢検${grade}級`;
+        }
+
+        // 難易度の名前を取得
+        function getDifficultyLabel(diff) {
+            const diffs = {
+                'easy': 'イージー',
+                'normal': 'ノーマル',
+                'hard': 'ハード'
+            };
+            return diffs[diff] || diff;
+        }
+    </script>
+</body>
+</html>
